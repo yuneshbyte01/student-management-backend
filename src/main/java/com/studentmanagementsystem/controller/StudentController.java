@@ -2,6 +2,7 @@ package com.studentmanagementsystem.controller;
 
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.StudentService;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -51,4 +52,11 @@ public class StudentController {
     public List<Student> search(@RequestParam String keyword) {
         return studentService.search(keyword);
     }
+
+    // Pagination
+    @GetMapping("/page")
+    public Page<Student> getPage(@RequestParam int page, @RequestParam int size) {
+        return studentService.getPage(page, size);
+    }
+
 }

@@ -2,6 +2,8 @@ package com.studentmanagementsystem.service;
 
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.repository.StudentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -71,5 +73,10 @@ public class StudentService {
     // Search for a student
     public List<Student> search(String keyword) {
         return studentRepository.search(keyword);
+    }
+
+    // Pagination
+    public Page<Student> getPage(int page, int size) {
+        return studentRepository.findAll(PageRequest.of(page, size));
     }
 }
