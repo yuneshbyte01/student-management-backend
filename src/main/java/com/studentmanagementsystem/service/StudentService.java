@@ -67,4 +67,9 @@ public class StudentService {
         studentRepository.deleteById(id);
         System.out.println("Student with ID " + id + "deleted successfully!");
     }
+
+    // Search for a student
+    public List<Student> search(String keyword) {
+        return studentRepository.search(keyword);
+    }
 }

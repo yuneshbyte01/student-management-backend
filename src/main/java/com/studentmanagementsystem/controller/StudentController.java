@@ -45,4 +45,10 @@ public class StudentController {
     public void deleteStudent(@PathVariable int id) {
         studentService.deleteStudent(id);
     }
+
+    // Search a Student
+    @GetMapping("/search")
+    public List<Student> search(@RequestParam String keyword) {
+        return studentService.search(keyword);
+    }
 }
