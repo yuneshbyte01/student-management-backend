@@ -7,7 +7,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class StudentService {
@@ -23,59 +22,44 @@ public class StudentService {
         return studentRepository.findAll();
     }
 
-    // Get a student by ID
+    // Get student by ID
     public Student getStudentById(int id) {
-        Optional<Student> foundStudent = studentRepository.findById(id);
-
-        if (foundStudent.isPresent()) {
-            return foundStudent.get();
-        } else {
-            System.out.println("Student with ID " + id + " not found!");
-            return null;
-        }
+        return studentRepository.findById(id).orElse(null);
     }
 
-    // Add a new student
+    // Add new student
     public Student addStudent(Student student) {
         return studentRepository.save(student);
     }
 
-    // Update an existing student
-    public Student updateStudent(int id, Student newStudentData) {
-        Optional<Student> existingStudentOpt = studentRepository.findById(id);
+    // Update existing student
+    public Student updateStudent(int id, Student data) {
+        Student existing = studentRepository.findById(id).orElse(null);
+        if (existing == null) return null;
 
-        if (existingStudentOpt.isEmpty()) {
-            System.out.println("Cannot update. Student with ID " + id + " not found!");
-            return null;
-        }
+        existing.setName(data.getName());
+        existing.setEmail(data.getEmail());
+        existing.setCourse(data.getCourse());
+        existing.setGender(data.getGender());
+        existing.setDob(data.getDob());
+        existing.setPhone(data.getPhone());
+        existing.setAddress(data.getAddress());
 
-        Student existingStudent = existingStudentOpt.get();
-
-        existingStudent.setName(newStudentData.getName());
-        existingStudent.setEmail(newStudentData.getEmail());
-        existingStudent.setCourse(newStudentData.getCourse());
-
-        return studentRepository.save(existingStudent);
+        return studentRepository.save(existing);
     }
 
-    // Delete a student
+    // Delete student
     public void deleteStudent(int id) {
-        Optional<Student> studentOpt = studentRepository.findById(id);
-
-        if (studentOpt.isEmpty()) {
-            System.out.println("Cannot delete. Student with ID " + id + " not found!");
-        }
-
+        if (!studentRepository.existsById(id)) return;
         studentRepository.deleteById(id);
-        System.out.println("Student with ID " + id + "deleted successfully!");
     }
 
-    // Search for a student
+    // Search students by keyword
     public List<Student> search(String keyword) {
-        return studentRepository.search(keyword);
+        return studentRepository.search(keyword.toLowerCase());
     }
 
-    // Pagination
+    // Get paginated students
     public Page<Student> getPage(int page, int size) {
         return studentRepository.findAll(PageRequest.of(page, size));
     }

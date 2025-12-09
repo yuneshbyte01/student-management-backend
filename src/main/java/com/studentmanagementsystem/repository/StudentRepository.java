@@ -9,10 +9,16 @@ import java.util.List;
 
 public interface StudentRepository extends JpaRepository<Student, Integer> {
 
-    @Query("SELECT s FROM Student s WHERE " +
-            "LOWER(s.name) LIKE %:keyword% OR " +
-            "LOWER(s.email) LIKE %:keyword% OR " +
-            "LOWER(s.course) LIKE %:keyword%")
+    @Query("""
+        SELECT s FROM Student s WHERE
+            LOWER(s.name) LIKE %:keyword% OR
+            LOWER(s.email) LIKE %:keyword% OR
+            LOWER(CAST(s.course AS string)) LIKE %:keyword% OR
+            LOWER(CAST(s.gender AS string)) LIKE %:keyword% OR
+            LOWER(FUNCTION('TO_CHAR', s.dob, 'YYYY-MM-DD')) LIKE %:keyword% OR
+            LOWER(s.phone) LIKE %:keyword% OR
+            LOWER(s.address) LIKE %:keyword%
+    """)
     List<Student> search(@Param("keyword") String keyword);
 
 }

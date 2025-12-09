@@ -1,72 +1,48 @@
 package com.studentmanagementsystem.model;
 
+import com.studentmanagementsystem.model.enums.Courses;
+import com.studentmanagementsystem.model.enums.Gender;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+
+import java.util.Date;
 
 @Entity
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table(name = "students")
 public class Student {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
-    @Column(nullable = false)
+    @NotBlank(message = "Name is required")
     private String name;
 
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
-    private String course;
+    @NotNull(message = "Course is required")
+    @Enumerated(EnumType.STRING)
+    private Courses course;
 
-    // Default Constructor
-    public Student() {}
+    @NotNull(message = "Gender is required")
+    @Enumerated(EnumType.STRING)
+    private Gender gender;
 
-    // Parameterized Constructor
-    public Student(String name, String email, String course) {
-        this.setName(name);
-        this.setEmail(email);
-        this.setCourse(course);
-    }
+    @NotNull(message = "Date of birth is required")
+    private Date dob;
 
-    // Getters
-    public int getId() {
-        return id;
-    }
-    public String getName() {
-        return name;
-    }
-    public String getEmail() {
-        return email;
-    }
-    public String getCourse() {
-        return course;
-    }
+    @Pattern(regexp = "^[0-9]{10}$", message = "Phone must be 10 digits")
+    @NotBlank(message = "Phone number is required")
+    private String phone;
 
-    // Setters with validation
-    public void setName(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Student name cannot be empty");
-        }
-        this.name = name.trim();
-    }
-    public void setEmail(String email) {
-        if (email == null) {
-            throw new IllegalArgumentException("Email cannot be null");
-        }
-
-        email = email.trim();
-
-        if (!email.contains("@") || !email.contains(".")) {
-            throw new IllegalArgumentException("Invalid email format");
-        }
-
-        this.email = email;
-    }
-    public void setCourse(String course) {
-        if (course == null || course.trim().isEmpty()) {
-            throw new IllegalArgumentException("Course cannot be empty");
-        }
-        this.course = course.trim();
-    }
+    @NotBlank(message = "Address is required")
+    private String address;
 }

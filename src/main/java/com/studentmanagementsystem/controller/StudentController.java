@@ -2,7 +2,10 @@ package com.studentmanagementsystem.controller;
 
 import com.studentmanagementsystem.model.Student;
 import com.studentmanagementsystem.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,46 +20,98 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    // Get all students
+    // GET All Student
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    public ResponseEntity<?> getAllStudents() {
+        try {
+            List<Student> students = studentService.getAllStudents();
+            return ResponseEntity.ok(students);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Failed to load students: " + e.getMessage());
+        }
     }
 
-    // Get a student by ID
+    // GET Student by ID
     @GetMapping("/{id}")
-    public Student getStudentById(@PathVariable int id) {
-        return studentService.getStudentById(id);
+    public ResponseEntity<?> getStudentById(@PathVariable int id) {
+        try {
+            Student student = studentService.getStudentById(id);
+            if (student == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Student with ID " + id + " not found");
+            }
+            return ResponseEntity.ok(student);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error fetching student: " + e.getMessage());
+        }
     }
 
-    // Add a new student
+    // POST Add a Student
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
-        return studentService.addStudent(student);
+    public ResponseEntity<?> addStudent(@Valid @RequestBody Student student) {
+        try {
+            Student saved = studentService.addStudent(student);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Failed to add student: " + e.getMessage());
+        }
     }
 
-    // Update a student
+    // PUT Update a Student
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable int id, @RequestBody Student student) {
-        return studentService.updateStudent(id, student);
+    public ResponseEntity<?> updateStudent(@PathVariable int id, @Valid @RequestBody Student data) {
+        try {
+            Student updated = studentService.updateStudent(id, data);
+            if (updated == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Cannot update. Student with ID " + id + " not found");
+            }
+            return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Failed to update student: " + e.getMessage());
+        }
     }
 
-    // Delete a student
+    // DELETE Remove a Student
     @DeleteMapping("/{id}")
-    public void deleteStudent(@PathVariable int id) {
-        studentService.deleteStudent(id);
+    public ResponseEntity<?> deleteStudent(@PathVariable int id) {
+        try {
+            studentService.deleteStudent(id);
+            return ResponseEntity.ok("Student with ID " + id + " deleted successfully");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Failed to delete student: " + e.getMessage());
+        }
     }
 
-    // Search a Student
+    // GET Search by Keyword
     @GetMapping("/search")
-    public List<Student> search(@RequestParam String keyword) {
-        return studentService.search(keyword);
+    public ResponseEntity<?> search(@RequestParam String keyword) {
+        try {
+            List<Student> results = studentService.search(keyword.toLowerCase());
+            return ResponseEntity.ok(results);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Search failed: " + e.getMessage());
+        }
     }
 
-    // Pagination
+    // GET Pagination
     @GetMapping("/page")
-    public Page<Student> getPage(@RequestParam int page, @RequestParam int size) {
-        return studentService.getPage(page, size);
+    public ResponseEntity<?> getPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size
+    ) {
+        try {
+            Page<Student> resultPage = studentService.getPage(page, size);
+            return ResponseEntity.ok(resultPage);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Failed to load page: " + e.getMessage());
+        }
     }
-
 }
