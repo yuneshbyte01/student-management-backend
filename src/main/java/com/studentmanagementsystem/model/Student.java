@@ -1,12 +1,13 @@
 package com.studentmanagementsystem.model;
 
-import com.studentmanagementsystem.model.enums.Courses;
 import com.studentmanagementsystem.model.enums.Gender;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Data
@@ -28,9 +29,14 @@ public class Student {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @NotNull(message = "Course is required")
-    @Enumerated(EnumType.STRING)
-    private Courses course;
+    // MANY-TO-MANY COURSES SELECTION
+    @ManyToMany
+    @JoinTable(
+            name = "student_courses",
+            joinColumns = @JoinColumn(name = "student_id"),
+            inverseJoinColumns = @JoinColumn(name = "course_id")
+    )
+    private Set<Course> courses = new HashSet<>();
 
     @NotNull(message = "Gender is required")
     @Enumerated(EnumType.STRING)
@@ -46,7 +52,8 @@ public class Student {
     @NotBlank(message = "Address is required")
     private String address;
 
+    // MANY STUDENTS → ONE DEPARTMENT
     @ManyToOne
-    @JoinColumn(name = "department_id")
+    @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 }

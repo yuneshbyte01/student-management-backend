@@ -16,7 +16,6 @@ public interface StudentRepository extends JpaRepository<Student, Integer> {
         LOWER(s.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
         LOWER(s.phone) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
         LOWER(s.address) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
-        LOWER(CAST(s.course AS string)) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
         LOWER(CAST(s.gender AS string)) LIKE LOWER(CONCAT('%', :keyword, '%'))
     """)
     List<Student> search(@Param("keyword") String keyword);
