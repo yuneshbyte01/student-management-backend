@@ -45,4 +45,8 @@ public class Student {
 
     @NotBlank(message = "Address is required")
     private String address;
+
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
 }

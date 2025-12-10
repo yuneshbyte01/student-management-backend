@@ -20,7 +20,7 @@ public class StudentController {
         this.studentService = studentService;
     }
 
-    // GET All Student
+    // GET All Students
     @GetMapping
     public ResponseEntity<?> getAllStudents() {
         try {
@@ -48,11 +48,14 @@ public class StudentController {
         }
     }
 
-    // POST Add a Student
+    // POST Add Student + Department
     @PostMapping
-    public ResponseEntity<?> addStudent(@Valid @RequestBody Student student) {
+    public ResponseEntity<?> addStudent(
+            @Valid @RequestBody Student student,
+            @RequestParam Integer deptId
+    ) {
         try {
-            Student saved = studentService.addStudent(student);
+            Student saved = studentService.addStudent(student, deptId);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -60,11 +63,15 @@ public class StudentController {
         }
     }
 
-    // PUT Update a Student
+    // PUT Update Student + Department
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateStudent(@PathVariable int id, @Valid @RequestBody Student data) {
+    public ResponseEntity<?> updateStudent(
+            @PathVariable int id,
+            @Valid @RequestBody Student data,
+            @RequestParam(required = false) Integer deptId
+    ) {
         try {
-            Student updated = studentService.updateStudent(id, data);
+            Student updated = studentService.updateStudent(id, data, deptId);
             if (updated == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body("Cannot update. Student with ID " + id + " not found");
@@ -76,7 +83,7 @@ public class StudentController {
         }
     }
 
-    // DELETE Remove a Student
+    // DELETE Student
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteStudent(@PathVariable int id) {
         try {
@@ -88,7 +95,7 @@ public class StudentController {
         }
     }
 
-    // GET Search by Keyword
+    // SEARCH Student by keyword
     @GetMapping("/search")
     public ResponseEntity<?> search(@RequestParam String keyword) {
         try {
@@ -100,7 +107,7 @@ public class StudentController {
         }
     }
 
-    // GET Pagination
+    // PAGINATION
     @GetMapping("/page")
     public ResponseEntity<?> getPage(
             @RequestParam(defaultValue = "0") int page,

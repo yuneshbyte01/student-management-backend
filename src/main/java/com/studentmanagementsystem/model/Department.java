@@ -19,4 +19,8 @@ public class Department {
 
     @Column(nullable = false, unique = true)
     private String name;
+
+    @OneToMany(mappedBy = "department")
+    @JsonIgnore
+    private List<Student> students;
 }

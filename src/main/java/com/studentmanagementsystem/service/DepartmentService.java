@@ -2,6 +2,7 @@ package com.studentmanagementsystem.service;
 
 import com.studentmanagementsystem.model.Department;
 import com.studentmanagementsystem.repository.DepartmentRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,7 +18,7 @@ public class DepartmentService {
 
     // Get all departments
     public List<Department> getAllDepartments() {
-        return departmentRepository.findAll();
+        return departmentRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
     }
 
     // Get department by ID
